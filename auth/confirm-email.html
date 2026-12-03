@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confirmation — Avatar Live</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0a0d10;
+    font-family: "Segoe UI", system-ui, sans-serif; color: #eceff2; text-align: center; padding: 2rem;
+  }
+  .card {
+    background: #14181d;
+    border: 1px solid #262c33; border-top: 2px solid #3a424c;
+    padding: 2rem 1.75rem; max-width: 360px; width: 100%;
+  }
+  h1 {
+    font-size: 1.3rem; margin: 0 0 1.25rem;
+    border-bottom: 2px solid #ffb020; display: inline-block; padding-bottom: 0.4rem;
+  }
+  p.hint { color: #8c96a1; font-size: 0.9rem; line-height: 1.5; margin: 0; }
+  p.ok { color: #3ad68e; }
+  p.err { color: #ff3b4a; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Avatar Live</h1>
+    <p class="hint" id="msg">Vérification en cours…</p>
+  </div>
+  <script>
+    (function () {
+      function getHashParams() {
+        var hash = window.location.hash.replace(/^#/, "");
+        var params = {};
+        hash.split("&").forEach(function (pair) {
+          var idx = pair.indexOf("=");
+          if (idx === -1) return;
+          params[decodeURIComponent(pair.slice(0, idx))] = decodeURIComponent(pair.slice(idx + 1));
+        });
+        return params;
+      }
+
+      var params = getHashParams();
+      var msgEl = document.getElementById("msg");
+
+      if (params.error) {
+        msgEl.textContent =
+          params.error_description
+            ? decodeURIComponent(params.error_description.replace(/\+/g, " "))
+            : "Lien invalide ou expiré. Relance l'inscription depuis l'application.";
+        msgEl.className = "hint err";
+        return;
+      }
+
+      if (params.access_token) {
+        msgEl.textContent = "E-mail confirmé ! Tu peux fermer cette page et te reconnecter dans l'application.";
+        msgEl.className = "hint ok";
+        return;
+      }
+
+      // Pas de jeton dans l'URL : le clic initial sur /auth/v1/verify a déjà confirmé l'adresse
+      // côté serveur avant cette redirection — seul l'affichage d'un message de repli change.
+      msgEl.textContent = "E-mail confirmé. Tu peux fermer cette page et te reconnecter dans l'application.";
+      msgEl.className = "hint ok";
+    })();
+  </script>
+</body>
+</html>
